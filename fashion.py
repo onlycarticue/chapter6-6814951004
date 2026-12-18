@@ -54,17 +54,18 @@ def test_image(image_path, output_path=None):
     frame = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2BGR)
     frame = detect_and_draw(frame)
 
+    if output_path:
+        output_path = Path(output_path)
+        output_path.mkdir(parents=True, exist_ok=True)
+        destination = output_path / f"{image_path.stem}_result{image_path.suffix}"
+        if not cv2.imwrite(str(destination), frame):
+            raise IOError(f"Could not save result image: {destination}")
+        print(f"Saved result to {destination}")
+
     cv2.imshow("YOLOS Object Detection", frame)
     print("Press any key to close the image window.")
     cv2.waitKey(0)
     cv2.destroyAllWindows()
-
-    if output_path:
-        output_path = Path(output_path)
-        output_path.mkdir(parents=True, exist_ok=True)
-        destination = output_path / image_path.name
-        cv2.imwrite(str(destination), frame)
-        print(f"Saved result to {destination}")
 
 
 def test_folder(folder_path, output_folder=None):
